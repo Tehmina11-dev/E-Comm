@@ -1,26 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { products as baseProducts, type Product } from "../data/products";
+import { useRequireAuth } from "../../hooks/useAuth";
+import { products as baseProducts } from "../data/products";
+import type { Product } from "../../lib/types";
+import { ROUTES } from "../../lib/constants";
 
 export default function AdminDashboardPage() {
-  const router = useRouter();
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
+  const auth = useRequireAuth(true); // Require admin access
   const [products, setProducts] = useState<Product[]>(baseProducts);
 
   useEffect(() => {
-    // Simple client-side admin guard using localStorage
     if (typeof window === "undefined") return;
-
-    const isLoggedIn = window.localStorage.getItem("isLoggedIn") === "true";
-    const isAdmin = window.localStorage.getItem("isAdmin") === "true";
-
-    if (!isLoggedIn || !isAdmin) {
-      router.replace("/login");
-      return;
-    }
 
     const managed = window.localStorage.getItem("managedProducts");
     if (managed) {
@@ -33,11 +25,9 @@ export default function AdminDashboardPage() {
         // ignore parse errors and fall back to base products
       }
     }
+  }, []);
 
-    setIsCheckingAuth(false);
-  }, [router]);
-
-  if (isCheckingAuth) {
+  if (auth.isChecking) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-100">
         <p className="text-sm">Checking admin access…</p>
@@ -71,18 +61,13 @@ export default function AdminDashboardPage() {
           </div>
           <div className="flex items-center gap-3 text-xs">
             <Link
-              href="/home"
+              href={ROUTES.HOME}
               className="rounded-md border border-slate-700 px-3 py-1.5 font-medium text-slate-100 hover:bg-slate-800"
             >
               View Storefront
             </Link>
             <button
-              onClick={() => {
-                window.localStorage.removeItem("isLoggedIn");
-                window.localStorage.removeItem("isAdmin");
-                window.localStorage.removeItem("userEmail");
-                router.push("/login");
-              }}
+              onClick={auth.logout}
               className="rounded-md bg-slate-100 px-3 py-1.5 font-semibold text-slate-950 hover:bg-white"
             >
               Logout
@@ -166,4 +151,3 @@ export default function AdminDashboardPage() {
     </div>
   );
 }
-

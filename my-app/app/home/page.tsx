@@ -1,12 +1,15 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { products as baseProducts, type Product } from "../data/products";
+import { products as baseProducts } from "../data/products";
+import { ProductCard } from "../../components/product/ProductCard";
+import { useRequireAuth } from "../../hooks/useAuth";
+import type { Product } from "../../lib/types";
+import { ROUTES } from "../../lib/constants";
 
 const navItems = [
   { label: "All", href: "/all" },
-  { label: "Today’s Deals", href: "/deals" },
+  { label: "Today's Deals", href: "/deals" },
   { label: "Customer Service", href: "/customer-service" },
   { label: "Registry", href: "/registry" },
   { label: "Gift Cards", href: "/gift-cards" },
@@ -16,7 +19,7 @@ const navItems = [
 const PAGE_SIZE = 6;
 
 export default function HomePage() {
-  const router = useRouter();
+  const { logout, isChecking } = useRequireAuth(false);
   const [page, setPage] = useState(1);
   const [allProducts, setAllProducts] = useState<Product[]>(baseProducts);
 
@@ -46,18 +49,20 @@ export default function HomePage() {
   const goPrev = () => setPage((p) => Math.max(1, p - 1));
   const goNext = () => setPage((p) => Math.min(totalPages, p + 1));
 
-  const handleLogout = () => {
-    localStorage.removeItem("isLoggedIn");
-    localStorage.removeItem("userEmail");
-    router.push("/login");
-  };
+  if (isChecking) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-100">
+        <p className="text-sm">Loading your dashboard…</p>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-100">
       {/* Top bar */}
       <header className="bg-slate-900 text-slate-50">
         <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
-          <Link href="/home" className="text-xl font-semibold tracking-tight">
+          <Link href={ROUTES.HOME} className="text-xl font-semibold tracking-tight">
             ShopHub
           </Link>
           <div className="flex-1">
@@ -72,24 +77,24 @@ export default function HomePage() {
             </div>
           </div>
           <div className="flex items-center gap-6 text-sm">
-            <Link href="/home" className="hover:text-emerald-200">
+            <Link href={ROUTES.HOME} className="hover:text-emerald-200">
               Hello, User
               <br />
               <span className="font-semibold">Account & Lists</span>
             </Link>
-            <Link href="/home" className="hover:text-emerald-200">
+            <Link href={ROUTES.HOME} className="hover:text-emerald-200">
               Returns
               <br />
               <span className="font-semibold">& Orders</span>
             </Link>
-            <Link href="/home" className="relative hover:text-emerald-200">
+            <Link href={ROUTES.HOME} className="relative hover:text-emerald-200">
               <span className="absolute -right-2 -top-2 h-5 w-5 rounded-full bg-emerald-500 text-center text-[11px] font-semibold text-slate-950">
                 3
               </span>
               <span className="font-semibold">Cart</span>
             </Link>
             <button
-              onClick={handleLogout}
+              onClick={logout}
               className="ml-2 rounded-md border border-slate-600 bg-slate-800 px-4 py-2 text-sm font-semibold text-slate-50 transition hover:bg-slate-700 hover:text-emerald-200"
             >
               Logout
@@ -135,7 +140,7 @@ export default function HomePage() {
                 Shop deals
               </Link>
               <Link
-                href="/home"
+                href={ROUTES.HOME}
                 className="rounded-md border border-slate-900 px-4 py-2 font-semibold text-slate-900 hover:bg-slate-900/10"
               >
                 Learn more
@@ -158,39 +163,7 @@ export default function HomePage() {
         className="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 py-10 sm:grid-cols-2 lg:grid-cols-3"
       >
         {visibleProducts.map((product) => (
-          <Link
-            key={product.id}
-            href={`/product/${product.id}`}
-            className="group relative overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200 transition hover:-translate-y-1 hover:shadow-lg"
-          >
-            <div className="h-48 w-full overflow-hidden bg-slate-100">
-              <img
-                src={product.image}
-                alt={product.name}
-                className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-                loading="lazy"
-              />
-            </div>
-            <div className="space-y-2 p-4">
-              <div className="text-xs font-semibold uppercase text-emerald-600">
-                {product.category}
-              </div>
-              <h2 className="line-clamp-2 text-lg font-semibold text-slate-900">
-                {product.name}
-              </h2>
-              <p className="text-sm text-slate-600 line-clamp-2">
-                {product.description}
-              </p>
-              <div className="flex items-center justify-between pt-2">
-                <span className="text-lg font-bold text-slate-900">
-                  {product.price}
-                </span>
-                <span className="text-sm text-amber-500">
-                  ★ {product.rating} · {product.reviews.toLocaleString()}
-                </span>
-              </div>
-            </div>
-          </Link>
+          <ProductCard key={product.id} product={product} />
         ))}
       </main>
 
@@ -216,8 +189,6 @@ export default function HomePage() {
           </button>
         </div>
       </div>
-
     </div>
   );
 }
-

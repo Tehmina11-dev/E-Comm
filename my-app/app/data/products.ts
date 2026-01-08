@@ -1,14 +1,6 @@
-export type Product = {
-    id: string;
-    name: string;
-    price: string;
-    rating: number;
-    reviews: number;
-    description: string;
-    category: string;
-    image: string;
-};
+import type { Product } from "../../lib/types";
 
+export type { Product };
 export const products: Product[] = [
     {
         id: "p1",

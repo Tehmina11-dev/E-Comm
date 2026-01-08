@@ -1,17 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-export type Product = {
-  id: string;
-  name: string;
-  price: string;
-  category: string;
-  description: string;
-  image: string;
-  rating: number;
-  reviews: number;
-};
+import type { Product } from "../../lib/types";
 
 type Props = {
   isOpen: boolean;
@@ -20,12 +10,12 @@ type Props = {
   initialProduct?: Product | null;
 };
 
-export default function ProductManagementModal({
+export const ProductManagementModal = ({
   isOpen,
   onClose,
   onSave,
   initialProduct,
-}: Props) {
+}: Props) => {
   const [formData, setFormData] = useState({
     name: "",
     price: "",
@@ -215,7 +205,7 @@ export default function ProductManagementModal({
 
             <div>
               <label className="block text-sm font-medium text-slate-700 mb-1">
-                Category * 
+                Category *
               </label>
               <input
                 type="text"
@@ -354,4 +344,4 @@ export default function ProductManagementModal({
       </div>
     </div>
   );
-}
+};
